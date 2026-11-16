@@ -240,3 +240,12 @@ test('English: every reason has its own text and fmtLeft speaks English', () => 
   });
   assert.strictEqual(U.fmtLeft(new Date(NOW + 30 * 60000).toISOString(), NOW), 'reinicia en 30 min');
 });
+
+test('t(): "$$" is a literal dollar sign, like chrome.i18n, and does not swallow a digit after it', () => {
+  U.setMessages({ price: { message: 'cost $$5 and $1' } });
+  try {
+    assert.strictEqual(U.t('price', 'x'), 'cost $5 and x');
+  } finally {
+    U.setMessages(MESSAGES.es);
+  }
+});
