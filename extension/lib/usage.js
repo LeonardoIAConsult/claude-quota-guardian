@@ -30,7 +30,7 @@
     if (!m) return '';
     let text = m.message;
     for (const [name, p] of Object.entries(m.placeholders || {})) text = text.replaceAll(`$${name}$`, p.content);
-    return text.replace(/\$(\d)/g, (_, n) => (subs[n - 1] === undefined ? '' : String(subs[n - 1])));
+    return text.replace(/\$(\$|\d)/g, (_, n) => (n === '$' ? '$' : subs[n - 1] === undefined ? '' : String(subs[n - 1])));
   }
 
   function get(url) {
