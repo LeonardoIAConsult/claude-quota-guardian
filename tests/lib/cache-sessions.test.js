@@ -218,12 +218,13 @@ test('withSessionEntry drops another session entry older than 24 h even under th
 
 test('a stamp by the session that owns the state also moves the top level, so status line, bar and host agree', (t) => {
   const { home, cwd } = sandbox(t);
+  const start = Date.now(); // the hook stamps the real clock
   fs.mkdirSync(path.dirname(paths.statePath(cwd)), { recursive: true });
-  fs.writeFileSync(paths.statePath(cwd), JSON.stringify({ sessionId: 's1', lastActivityAt: iso(NOW - 40 * MIN) }));
+  fs.writeFileSync(paths.statePath(cwd), JSON.stringify({ sessionId: 's1', lastActivityAt: iso(start - 40 * MIN) }));
   const r = runHook('prompt-submit.js', { hook_event_name: 'UserPromptSubmit', session_id: 's1', cwd, transcript_path: null }, home);
   assert.strictEqual(r.status, 0);
   const state = readState(cwd);
-  assert.ok(Date.parse(state.lastActivityAt) > NOW - 40 * MIN, 'top level not stamped');
+  assert.ok(Date.parse(state.lastActivityAt) > start - 40 * MIN, 'top level not stamped');
   assert.strictEqual(state.lastActivityAt, state.cacheSessions.s1.lastActivityAt);
 });
 

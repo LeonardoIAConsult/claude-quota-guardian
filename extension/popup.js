@@ -40,7 +40,7 @@ function rowHtml(w) {
         <span class="row-pct">${Math.round(w.pct)}%</span>
       </div>
       <div class="bar"><span class="${cls}" style="width:${Math.max(2, Math.min(100, w.pct))}%"></span></div>
-      ${w.resetAt ? `<div class="row-reset">${self.GuardianUsage.fmtLeft(w.resetAt, Date.now())}</div>` : ''}
+      ${w.resetAt ? `<div class="row-reset">${escapeHtml(self.GuardianUsage.fmtLeft(w.resetAt, Date.now()))}</div>` : ''}
     </div>`;
 }
 
@@ -66,7 +66,7 @@ function creditRowHtml(c) {
         <span class="row-pct">${escapeHtml(t('creditLeft', fmtUsd(c.remaining)))}</span>
       </div>
       <div class="bar"><span class="${cls}" style="width:${Math.max(2, Math.min(100, c.pct))}%"></span></div>
-      <div class="row-reset">${escapeHtml(t('creditUsed', fmtUsd(c.used), fmtUsd(c.limit)))}${expiry ? ` · ${expiry}` : ''}</div>
+      <div class="row-reset">${escapeHtml(t('creditUsed', fmtUsd(c.used), fmtUsd(c.limit)))}${expiry ? ` · ${escapeHtml(expiry)}` : ''}</div>
     </div>`;
 }
 
@@ -172,7 +172,7 @@ function cacheRowHtml(s) {
     <div class="row">
       <div class="row-top">
         <span class="row-label">${escapeHtml(s.project)}</span>
-        <span class="row-pct">${text}</span>
+        <span class="row-pct">${escapeHtml(text)}</span>
       </div>
       <div class="bar"><span class="${cls}" style="width:${Math.max(2, left)}%"></span></div>
       <div class="row-reset">${escapeHtml(hint)}</div>

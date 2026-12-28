@@ -2,7 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
-import { detectLang, langOf } from './i18n'
+import { detectLang, langOf, TEXTS } from './i18n'
 import { proofNoteName, projectHash } from './shared'
 
 // The handoff cycle: Traspaso -> (checkpoint turn) -> Limpiar y seguir -> /clear.
@@ -627,4 +627,19 @@ test('LC_ALL wins over LANG, and C.UTF-8 defers to the next source', async () =>
   expect(await langWith({ LC_ALL: 'en_US.UTF-8', LANG: 'es_CO.UTF-8' }, 'es-CO')).toBe('en')
   expect(await langWith({ LC_ALL: 'C.UTF-8', LANG: 'es_CO.UTF-8' }, 'en-US')).toBe('es')
   expect(await langWith({ LC_MESSAGES: 'es_MX.UTF-8', LANG: 'en_US.UTF-8' }, 'en-US')).toBe('es')
+})
+
+test('with no runtime locale given, the one of the system decides', async () => {
+  const system = langOf(Intl.DateTimeFormat().resolvedOptions().locale) ?? 'en'
+  // biome-ignore lint/suspicious/noExplicitAny: detectLang only uses $.env.get
+  expect(await detectLang({ env: { get: async () => undefined } } as any)).toBe(system)
+})
+
+test('the English messages of the handoff and of the cache are pinned', () => {
+  const en = TEXTS.en
+  expect(en.rebill(true, '150k')).toBe('The next message will re-bill 150k tokens')
+  expect(en.rebill(false, '150k')).toBe('If it expires, the next message will re-bill 150k tokens')
+  expect(en.cacheWarning(5)).toBe('Cache has 5 min left. Send a message to keep it alive, or do the handoff.')
+  expect(en.noCheckpoint).toBe("No pending checkpoint to load, so I didn't clear the session. Press Handoff again.")
+  expect(en.clearFailed).toBe("Couldn't clear automatically. Run /clear: Guardian resumes from the checkpoint on its own.")
 })
