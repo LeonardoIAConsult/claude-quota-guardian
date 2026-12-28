@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.9 — 2026-12-28
+
+### Fixed
+- Extension: every text the popup writes as HTML is now escaped. They were our own numbers and
+  texts, so nothing was exploitable; this is defence in depth.
+- Extension: a percent that is not a number can no longer reach the toolbar badge.
+
+### Tests
+- Every text the extension uses exists in Spanish and English, with its placeholders defined. The
+  text helper used by the tests now treats `$$` and placeholder names like `chrome.i18n`.
+- The bar's default language source and its English handoff and cache messages are pinned.
+
+### Notes
+- Reload the unpacked extension in `chrome://extensions`. Its ID does not change.
+
 ## 1.1.8 — 2026-11-01
 
 ### Added

@@ -28,8 +28,9 @@
     if (!messages) return chrome.i18n.getMessage(key, subs.map(String));
     const m = messages[key];
     if (!m) return '';
-    let text = m.message;
-    for (const [name, p] of Object.entries(m.placeholders || {})) text = text.replaceAll(`$${name}$`, p.content);
+    // Placeholder names ignore case, as in chrome.i18n.
+    const named = new Map(Object.entries(m.placeholders || {}).map(([name, p]) => [name.toLowerCase(), p.content]));
+    const text = m.message.replace(/\$([\w@]+)\$/g, (all, name) => named.get(name.toLowerCase()) ?? all);
     return text.replace(/\$(\$|\d)/g, (_, n) => (n === '$' ? '$' : subs[n - 1] === undefined ? '' : String(subs[n - 1])));
   }
 
@@ -228,7 +229,7 @@
     const lead = top ? t('tipLead', top.label) : t('tipAllReset');
     const title = `Guardian (${lead}) · ${parts.join(' · ')}${stamp ? ` · ${stamp}` : ''}${stale}`;
     if (!top) return { text: '…', color: GREY, title };
-    const p = Math.min(100, Math.round(top.pct));
+    const p = Math.max(0, Math.min(100, Math.round(top.pct) || 0));
     const color = error ? GREY : p >= 90 ? '#c0392b' : p >= 70 ? '#e67e22' : '#2d7d46';
     return { text: `${p}%`, color, title };
   }

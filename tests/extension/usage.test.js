@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 
 // extension/lib/usage.js attaches itself to globalThis, as it does in the
 // popup and the service worker.
@@ -248,4 +250,45 @@ test('t(): "$$" is a literal dollar sign, like chrome.i18n, and does not swallow
   } finally {
     U.setMessages(MESSAGES.es);
   }
+});
+
+test('t(): placeholder names ignore case, and an undefined one is left as written', () => {
+  U.setMessages({ m: { message: '$NAME$ and $other$', placeholders: { name: { content: '$1' } } } });
+  try {
+    assert.strictEqual(U.t('m', 'x'), 'x and $other$');
+  } finally {
+    U.setMessages(MESSAGES.es);
+  }
+});
+
+test('every text the extension asks for exists in both languages, with all its placeholders defined', () => {
+  const dir = path.join(__dirname, '../../extension');
+  const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
+  const code = read('popup.js') + read('lib/usage.js');
+  const keys = new Set([
+    ...[...code.matchAll(/\bt\('(\w+)'/g)].map((m) => m[1]),
+    ...[...read('popup.html').matchAll(/data-i18n(?:-label)?="(\w+)"/g)].map((m) => m[1]),
+    ...[...code.matchAll(/'((?:reason|hint|credit)[A-Z]\w*)'/g)].map((m) => m[1]),
+  ]);
+  assert.ok(keys.size > 25, `only ${keys.size} keys found`);
+  assert.deepStrictEqual(Object.keys(MESSAGES.en).sort(), Object.keys(MESSAGES.es).sort());
+  for (const lang of ['es', 'en']) {
+    for (const key of keys) assert.ok(MESSAGES[lang][key], `${lang}: missing ${key}`);
+    for (const [key, m] of Object.entries(MESSAGES[lang])) {
+      const defined = Object.keys(m.placeholders || {}).map((n) => n.toLowerCase());
+      for (const [, name] of m.message.matchAll(/\$([\w@]+)\$/g)) {
+        assert.ok(defined.includes(name.toLowerCase()), `${lang}.${key}: $${name}$ is not defined`);
+      }
+    }
+  }
+});
+
+test('badge: every window already reset shows "…" and says so; a percent that is not a number shows 0%', () => {
+  const now = Date.now();
+  const w = (over) => ({ kind: 'session', label: 'Sesión', pct: 50, resetAt: null, blocking: true, ...over });
+  const past = new Date(now - 60000).toISOString();
+  const all = U.badgeFor({ ok: true, blocking: [w({ resetAt: past })], fetchedAt: now }, null, now);
+  assert.strictEqual(all.text, '…');
+  assert.match(all.title, /todas reiniciadas/);
+  assert.strictEqual(U.badgeFor({ ok: true, blocking: [w({ pct: NaN })], fetchedAt: now }, null, now).text, '0%');
 });
