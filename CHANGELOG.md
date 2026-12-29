@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.10 — 2026-12-28
+
+### Fixed
+- The installer, the uninstaller and the watcher's self-heal no longer replace a `settings.json`
+  they cannot parse. Before, a file with a typo was read as empty and written back with only
+  Guardian's entries, losing the rest. Now nothing is written: the installer and the uninstaller
+  name the file, never its content, and exit with code 1. Guardian's own `config.json` gets the
+  same treatment in the installer.
+- A `settings.json` saved as UTF-8 with a BOM (some Windows editors do it) is read normally.
+  Before, it counted as unreadable and was replaced too.
+
+### Tests
+- `tests/bin/read-json.test.js`: six tests over every step that writes `settings.json`, both
+  commands run as processes, and the self-heal.
+
 ## 1.1.9 — 2026-12-28
 
 ### Fixed

@@ -17,19 +17,12 @@ const {
   splitPathList,
   samePath,
 } = require('./install');
-
-function readJsonOrEmpty(filePath) {
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch {
-    return {};
-  }
-}
+const { readJsonForUpdate, runCli } = require('./read-json');
 
 function uninstallHooks({ settingsFilePath, repoRoot }) {
   if (!fs.existsSync(settingsFilePath)) return {};
 
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   const removals = buildHookAdditions(repoRoot).map(({ event, command }) => ({ event, command }));
   const result = removeHooks(existing, removals);
 
@@ -44,7 +37,7 @@ function uninstallHooks({ settingsFilePath, repoRoot }) {
 function uninstallStatusLine({ settingsFilePath, repoRoot }) {
   if (!fs.existsSync(settingsFilePath)) return { removed: false };
 
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   if (!existing.statusLine || existing.statusLine.command !== statusLineCommand(repoRoot)) {
     return { removed: false };
   }
@@ -93,7 +86,7 @@ function uninstallSchedule({ platform, execFn = execFileSync }) {
 function uninstallBar({ settingsFilePath, repoRoot, delimiter = path.delimiter }) {
   if (!fs.existsSync(settingsFilePath)) return { removed: false };
 
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   const env = existing.env || {};
   const dirs = splitPathList(env[PLUGIN_DIRS_VAR], delimiter);
   const dir = barDir(repoRoot);
@@ -165,7 +158,7 @@ function run({ repoRoot, platform = process.platform, execFn = execFileSync, pur
 }
 
 if (require.main === module) {
-  run({ repoRoot: path.join(__dirname, '..'), purge: process.argv.includes('--purge') });
+  runCli(() => run({ repoRoot: path.join(__dirname, '..'), purge: process.argv.includes('--purge') }));
 }
 
 module.exports = {
