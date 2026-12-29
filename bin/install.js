@@ -9,6 +9,7 @@ const { atomicWriteFileSync } = require('../lib/atomic-write');
 const { ensureHooksMerged } = require('../lib/hooks-merge');
 const scheduledTask = require('../lib/scheduled-task');
 const nativeHost = require('../lib/native-host');
+const { readJsonForUpdate, runCli } = require('./read-json');
 
 function deepMerge(base, overlay) {
   const result = { ...base };
@@ -31,7 +32,7 @@ function readJsonOrEmpty(filePath) {
 }
 
 function installConfig({ configFilePath, overrides = {} }) {
-  const existing = readJsonOrEmpty(configFilePath);
+  const existing = readJsonForUpdate(configFilePath);
   const merged = deepMerge(deepMerge(DEFAULTS, existing), overrides);
 
   fs.mkdirSync(path.dirname(configFilePath), { recursive: true });
@@ -51,7 +52,7 @@ function buildHookAdditions(repoRoot) {
 }
 
 function installHooks({ settingsFilePath, repoRoot }) {
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   const merged = ensureHooksMerged(existing, buildHookAdditions(repoRoot));
 
   fs.mkdirSync(path.dirname(settingsFilePath), { recursive: true });
@@ -72,7 +73,7 @@ function statusLineCommand(repoRoot) {
 }
 
 function installStatusLine({ settingsFilePath, repoRoot }) {
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   const command = statusLineCommand(repoRoot);
 
   if (existing.statusLine && existing.statusLine.command && existing.statusLine.command !== command) {
@@ -118,7 +119,7 @@ function barInstalledAsPlugin(installedPluginsPath) {
 }
 
 function installBar({ settingsFilePath, repoRoot, delimiter = path.delimiter, installedPluginsPath = paths.installedPluginsPath() }) {
-  const existing = readJsonOrEmpty(settingsFilePath);
+  const existing = readJsonForUpdate(settingsFilePath);
   const env = { ...(existing.env || {}) };
   const dirs = splitPathList(env[PLUGIN_DIRS_VAR], delimiter);
   const dir = barDir(repoRoot);
@@ -209,6 +210,9 @@ function installSchedule({ platform, repoRoot, execFn = execFileSync }) {
 }
 
 function run({ repoRoot, platform = process.platform, execFn = execFileSync, log = console.log } = {}) {
+  // Both must be readable before the first write, so a bad file stops the
+  // install whole instead of halfway.
+  readJsonForUpdate(paths.settingsPath());
   const config = installConfig({ configFilePath: paths.configPath() });
   installHooks({ settingsFilePath: paths.settingsPath(), repoRoot });
   const statusLine = installStatusLine({ settingsFilePath: paths.settingsPath(), repoRoot });
@@ -245,7 +249,7 @@ function run({ repoRoot, platform = process.platform, execFn = execFileSync, log
 }
 
 if (require.main === module) {
-  run({ repoRoot: path.join(__dirname, '..') });
+  runCli(() => run({ repoRoot: path.join(__dirname, '..') }));
 }
 
 module.exports = {
