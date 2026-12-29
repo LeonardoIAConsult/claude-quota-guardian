@@ -188,4 +188,4 @@ MIT
 
 ---
 
-Built and maintained by [Leonardo Antolínez](https://www.leonardoantolinez.com). Last updated: October 19, 2026 (v1.1, cache countdown).
+Built and maintained by [Leonardo Antolínez](https://www.leonardoantolinez.com). Last updated: December 28, 2026 (v1.1.9).

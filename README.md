@@ -188,4 +188,4 @@ MIT
 
 ---
 
-Hecho y mantenido por [Leonardo Antolínez](https://www.leonardoantolinez.com). Última actualización: 19 de octubre de 2026 (v1.1, cuenta regresiva del caché).
+Hecho y mantenido por [Leonardo Antolínez](https://www.leonardoantolinez.com). Última actualización: 28 de diciembre de 2026 (v1.1.9).
